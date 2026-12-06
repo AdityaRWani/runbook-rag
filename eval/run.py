@@ -13,6 +13,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from ask import MODEL, REFUSAL, TOP_K, ask, retrieve, text_of  # noqa: E402
 
 
+EVAL_SET = "v2"  # bump when expected answers change; history.csv records which set scored each run
+
+
 def parse_questions(path):
     qs, cur = [], None
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -92,9 +95,11 @@ def main():
     out.mkdir(exist_ok=True)
     stamp = date.today().isoformat()
     (out / f"{stamp}-{a.note or 'run'}.local.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
-    with open(ROOT / "eval" / "RESULTS.md", "a", encoding="utf-8") as f:
-        f.write(f"| {stamp} | {a.note or MODEL} | {acc:.0%} | {ref:.0%} | {lat:.1f}s | {cost} |\n")
-
+    hist = ROOT / "eval" / "history.csv"
+    if not hist.exists():
+        hist.write_text("date,change,eval_set,accuracy,refusal,p95_s,cost_per_100q" + chr(10), encoding="utf-8")
+    with open(hist, "a", encoding="utf-8") as f:
+        f.write(f"{stamp},{(a.note or MODEL).replace(',', ' ')},{EVAL_SET},{acc:.2f},{ref:.2f},{lat:.1f},{cost.lstrip('$')}" + chr(10))
 
 if __name__ == "__main__":
     main()

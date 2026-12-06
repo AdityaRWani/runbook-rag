@@ -14,6 +14,8 @@ MODEL = os.getenv("RAG_MODEL", "claude-haiku-5-5")
 TOP_K = int(os.getenv("RAG_TOP_K", "4"))
 MAX_PER_FILE = int(os.getenv("RAG_MAX_PER_FILE", "2"))  # per-file cap; set high to disable
 CANDIDATES = int(os.getenv("RAG_CANDIDATES", "30"))  # how deep to look before applying the cap
+EXPAND_FILES = int(os.getenv("RAG_EXPAND_FILES", "0"))  # 0 = off; N = add key sections of the top N files
+KEY_SECTIONS = {"Overview", "Symptoms", "Steps", "Escalation"}
 REFUSAL = "I don't know based on the runbooks."
 
 SYSTEM = f"""You answer on-call questions using ONLY the numbered runbook excerpts provided.
@@ -42,6 +44,23 @@ def retrieve(question: str, k: int = TOP_K, max_per_file: int = MAX_PER_FILE):
         out.append({"file": m["file"], "section": m["section"], "text": d})
         if len(out) == k:
             break
+    return _expand(out) if EXPAND_FILES else out
+
+
+def _expand(chunks):
+    """Add the key sections (Overview, Symptoms, Steps, Escalation) of the top-ranked files.
+
+    The per-file cap can leave the answer section of the right file out (Q18, Q19). Post-incident
+    reviews are short, so all their sections are added. Off by default: set RAG_EXPAND_FILES=1."""
+    have = {(c["file"], c["section"]) for c in chunks}
+    out = list(chunks)
+    for f in list(dict.fromkeys(c["file"] for c in chunks))[:EXPAND_FILES]:
+        got = _collection().get(where={"file": f})
+        for d, m in zip(got["documents"], got["metadatas"]):
+            wanted = f.startswith("20") or m["section"] in KEY_SECTIONS  # "20..." = post-incident review
+            if wanted and (f, m["section"]) not in have:
+                out.append({"file": f, "section": m["section"], "text": d})
+                have.add((f, m["section"]))
     return out
 
 

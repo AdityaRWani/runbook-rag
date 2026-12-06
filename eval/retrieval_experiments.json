@@ -1,0 +1,78 @@
+[
+  {
+    "experiment": "baseline: top 4 chunks",
+    "file_recall": 0.88,
+    "avg_files": 1.44,
+    "avg_chars": 864,
+    "misses": [
+      "Q01",
+      "Q12",
+      "Q28"
+    ]
+  },
+  {
+    "experiment": "k = 6 chunks",
+    "file_recall": 0.92,
+    "avg_files": 2.04,
+    "avg_chars": 1225,
+    "misses": [
+      "Q01",
+      "Q12"
+    ]
+  },
+  {
+    "experiment": "k = 8 chunks",
+    "file_recall": 0.96,
+    "avg_files": 2.68,
+    "avg_chars": 1625,
+    "misses": [
+      "Q12"
+    ]
+  },
+  {
+    "experiment": "k = 12 chunks",
+    "file_recall": 0.96,
+    "avg_files": 3.84,
+    "avg_chars": 2361,
+    "misses": [
+      "Q12"
+    ]
+  },
+  {
+    "experiment": "top 4 chunks, max 2 per file",
+    "file_recall": 0.96,
+    "avg_files": 2.28,
+    "avg_chars": 907,
+    "misses": [
+      "Q12"
+    ]
+  },
+  {
+    "experiment": "top 4 chunks, max 1 per file",
+    "file_recall": 0.96,
+    "avg_files": 4.0,
+    "avg_chars": 953,
+    "misses": [
+      "Q12"
+    ]
+  },
+  {
+    "experiment": "whole docs, top 2 files",
+    "file_recall": 0.92,
+    "avg_files": 2.0,
+    "avg_chars": 1753,
+    "misses": [
+      "Q12",
+      "Q28"
+    ]
+  },
+  {
+    "experiment": "whole docs, top 3 files",
+    "file_recall": 0.96,
+    "avg_files": 3.0,
+    "avg_chars": 2616,
+    "misses": [
+      "Q12"
+    ]
+  }
+]

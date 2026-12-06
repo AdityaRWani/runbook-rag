@@ -1,0 +1,82 @@
+[
+  {
+    "experiment": "current: top 4, max 2 per file",
+    "file_recall": 0.96,
+    "section_recall": 0.76,
+    "avg_chars": 907,
+    "section_misses": [
+      "Q12",
+      "Q18",
+      "Q19",
+      "Q25",
+      "Q27",
+      "Q28"
+    ]
+  },
+  {
+    "experiment": "k = 6, max 2 per file",
+    "file_recall": 0.96,
+    "section_recall": 0.76,
+    "avg_chars": 1325,
+    "section_misses": [
+      "Q12",
+      "Q18",
+      "Q19",
+      "Q25",
+      "Q27",
+      "Q28"
+    ]
+  },
+  {
+    "experiment": "k = 8, max 2 per file",
+    "file_recall": 1.0,
+    "section_recall": 0.8,
+    "avg_chars": 1786,
+    "section_misses": [
+      "Q18",
+      "Q19",
+      "Q25",
+      "Q27",
+      "Q28"
+    ]
+  },
+  {
+    "experiment": "top 4 + key sections of top 1 file",
+    "file_recall": 0.96,
+    "section_recall": 0.92,
+    "avg_chars": 1363,
+    "section_misses": [
+      "Q12",
+      "Q28"
+    ]
+  },
+  {
+    "experiment": "top 4 + key sections of top 2 files",
+    "file_recall": 0.96,
+    "section_recall": 0.92,
+    "avg_chars": 1890,
+    "section_misses": [
+      "Q12",
+      "Q28"
+    ]
+  },
+  {
+    "experiment": "top 4 + key sections of top 3 files",
+    "file_recall": 0.96,
+    "section_recall": 0.96,
+    "avg_chars": 2082,
+    "section_misses": [
+      "Q12"
+    ]
+  },
+  {
+    "experiment": "top 4 + whole top-1 file",
+    "file_recall": 0.96,
+    "section_recall": 0.92,
+    "avg_chars": 1514,
+    "section_misses": [
+      "Q12",
+      "Q28"
+    ]
+  }
+]

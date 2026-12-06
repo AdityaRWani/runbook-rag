@@ -1,4 +1,5 @@
 """Free retrieval experiments (no LLM). Compare retrieval settings on the answerable questions."""
+import json
 import sys
 from pathlib import Path
 
@@ -59,6 +60,7 @@ EXPERIMENTS = [
 ]
 
 qs = [q for q in parse_questions(ROOT / "eval" / "questions.md") if q["answerable"]]
+results = []
 print(f"{'experiment':34} {'recall':>8} {'files':>6} {'chars':>7}  misses")
 for name, fn in EXPERIMENTS:
     hit, files, chars, misses = 0, 0, 0, []
@@ -72,4 +74,7 @@ for name, fn in EXPERIMENTS:
         else:
             misses.append(q["id"])
     n = len(qs)
+    results.append({"experiment": name, "file_recall": hit / n, "avg_files": files / n, "avg_chars": chars // n, "misses": misses})
     print(f"{name:34} {hit/n:>7.0%} {files/n:>6.1f} {chars//n:>7}  {','.join(misses) or '-'}")
+
+(ROOT / "eval" / "retrieval_experiments.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
