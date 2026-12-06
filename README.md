@@ -35,6 +35,13 @@ Latest scored run: section expansion, eval set v2, 30 questions (5 unanswerable)
 - Prometheus and Grafana: `docker compose -f ops/docker-compose.yml up -d`, then open Grafana on port 3000. The dashboard (`dashboards/rag-slo.json`) and alert rules (`ops/prometheus/alerts.yml`, multi-window burn rates) are provisioned automatically. Regenerate the dashboard with `python ops/gen_dashboard.py`.
 - Verified here: tests; YAML and JSON validity; the metrics endpoint under injected failures; all 14 dashboard queries and all 9 rules against a live Prometheus (the fast-burn alert fires during the simulated outage); the dashboard rendering in Grafana. Series colours are fixed by meaning (answered green, fallback orange, burn rates blue and violet), and the burn panel keeps a zero line off the axis edge.
 
+### Screenshots (simulated traffic, not evaluation data)
+![Grafana SLO dashboard during a simulated outage](docs/img/dashboard-outage.jpg)
+*Grafana during a simulated outage (fake model, zero cost). The circuit breaker opens, requests fall back to runbook excerpts, and the burn rates cross the alert thresholds. Series colours have since been changed to be fixed by meaning; this image shows the earlier default colours.*
+
+![Prometheus alerts evaluating the same run](docs/img/prometheus-dashboard-outage.jpg)
+*Prometheus alerts for the same run: slow burn firing, fast burn pending at 35x the allowed error rate, p95 latency pending.*
+
 ## Run it
 ```
 python -m venv .venv && .venv\Scripts\pip install -r requirements.txt

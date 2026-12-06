@@ -105,6 +105,16 @@ excerpts, so an outage looks like a degraded answer, not an error.</li>
 <code>ops/</code> and <code>dashboards/</code>. The traffic shown there is simulated and labelled as such.</li>
 </ul>
 
+<figure>
+<img src="img/dashboard-outage.jpg" alt="Grafana SLO dashboard during a simulated outage" style="width:100%;border-radius:8px">
+<figcaption class="muted">Grafana during a simulated outage (fake model, zero cost, not evaluation data). The breaker opens,
+requests fall back to excerpts, and the burn rates cross the alert thresholds. Series colours have since been fixed by meaning.</figcaption>
+</figure>
+<figure>
+<img src="img/prometheus-dashboard-outage.jpg" alt="Prometheus alerts for the same run" style="width:100%;border-radius:8px">
+<figcaption class="muted">Prometheus alerts for the same run: slow burn firing, fast burn pending, p95 latency pending.</figcaption>
+</figure>
+
 <h2>What I learned</h2>
 <ul>
 <li><b>Measure retrieval and answers separately.</b> The retriever and the model fail in different ways, and a
