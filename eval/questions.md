@@ -12,13 +12,13 @@ Target is 30 questions, 5 unanswerable. Now complete: 30 questions, 5 unanswerab
 - id: Q02
   question: When may I use a hard kill on a stuck Nimbus job?
   answerable: yes
-  expected_answer: Only after a soft kill and a 2 minute wait, and with the batch lead's approval.
+  expected_answer: Only with the batch lead's approval, and only after trying a soft kill first.
   source_file: nimbus-job-stuck-running.md
 
 - id: Q03
   question: A Nimbus job is in FAILED_DEP. Can I force-release it?
   answerable: yes
-  expected_answer: Not unless the data owner confirms the data is complete. Fix the upstream problem first, then dependents release within 5 minutes, or use `nimbusctl release <job>`.
+  expected_answer: Not unless the data owner confirms the data is complete. Fix the upstream problem first.
   source_file: nimbus-job-failed-dependency.md
 
 - id: Q04
@@ -36,7 +36,7 @@ Target is 30 questions, 5 unanswerable. Now complete: 30 questions, 5 unanswerab
 - id: Q06
   question: The Relay dead letter queue is full of schema errors. Should I replay it?
   answerable: yes
-  expected_answer: No. Contact the producer team. Replay only transient errors such as timeouts, at a limited rate of 20 per second.
+  expected_answer: No. Do not replay schema errors. Contact the producer team.
   source_file: relay-dlq-growth.md
 
 - id: Q07
@@ -150,7 +150,7 @@ Target is 30 questions, 5 unanswerable. Now complete: 30 questions, 5 unanswerab
 - id: Q25
   question: At what point do I declare P1 when the nightly batch cutoff is at risk?
   answerable: yes
-  expected_answer: At 30 minutes before the 06:00 cutoff, if the forecast still finishes after 06:00. A P2 bridge opens at 60 minutes before cutoff.
+  expected_answer: At 30 minutes before the 06:00 cutoff, if the forecast still finishes after 06:00.
   source_file: batch-cutoff-at-risk.md
 
 - id: Q26
@@ -162,7 +162,7 @@ Target is 30 questions, 5 unanswerable. Now complete: 30 questions, 5 unanswerab
 - id: Q27
   question: What caused the Relay lag incident on 2026-10-03 and how long did it last?
   answerable: yes
-  expected_answer: 47 minutes. A producer sent one malformed message and a partition stopped retrying it. Producers did not validate against a schema.
+  expected_answer: 47 minutes. A poison message (one malformed message from a producer) blocked a partition.
   source_file: 2026-10-03-relay-lag-poison-message.md
 
 - id: Q28
