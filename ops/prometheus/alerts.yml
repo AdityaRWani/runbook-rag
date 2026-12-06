@@ -1,0 +1,46 @@
+# Alerts follow SLO.md. Availability SLO is 99%, so the error budget is 1% and
+# burn rate = (1 - availability) / 0.01. Multi-window rules page only when a short and a long
+# window agree, so a brief blip does not page but a sustained burn does.
+groups:
+  - name: runbook-rag-slo
+    rules:
+      - record: rag:availability:ratio_rate5m
+        expr: sum(rate(rag_requests_total{outcome=~"answered|refused"}[5m])) / sum(rate(rag_requests_total[5m]))
+      - record: rag:availability:ratio_rate30m
+        expr: sum(rate(rag_requests_total{outcome=~"answered|refused"}[30m])) / sum(rate(rag_requests_total[30m]))
+      - record: rag:availability:ratio_rate1h
+        expr: sum(rate(rag_requests_total{outcome=~"answered|refused"}[1h])) / sum(rate(rag_requests_total[1h]))
+      - record: rag:availability:ratio_rate6h
+        expr: sum(rate(rag_requests_total{outcome=~"answered|refused"}[6h])) / sum(rate(rag_requests_total[6h]))
+
+      - alert: RagAvailabilityFastBurn
+        expr: (1 - rag:availability:ratio_rate5m) / 0.01 > 14.4 and (1 - rag:availability:ratio_rate1h) / 0.01 > 14.4
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "Error budget burning 14x too fast (5m and 1h windows agree)"
+          runbook: "Check the model circuit breaker panel and rag_fallbacks_total by reason."
+      - alert: RagAvailabilitySlowBurn
+        expr: (1 - rag:availability:ratio_rate30m) / 0.01 > 6 and (1 - rag:availability:ratio_rate6h) / 0.01 > 6
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Error budget burning 6x too fast (30m and 6h windows agree)"
+      - alert: RagLatencyP95High
+        expr: histogram_quantile(0.95, sum(rate(rag_request_latency_seconds_bucket[5m])) by (le)) > 8
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p95 latency above the 8 s SLO for 5 minutes"
+      - alert: RagCircuitBreakerOpen
+        expr: max(rag_circuit_breaker_open) == 1
+        for: 1m
+        labels: {severity: page}
+        annotations:
+          summary: "Model circuit breaker open: serving runbook excerpts only"
+      - alert: RagBudgetLow
+        expr: rag_budget_remaining_dollars < 0.2
+        for: 1m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Spend budget nearly exhausted: fallback to excerpts will start"

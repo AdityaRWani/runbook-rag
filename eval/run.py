@@ -81,6 +81,9 @@ def main():
             if not r["hit"]:
                 print(f"  MISS {r['id']}: wanted {r['sources']} got {r['retrieved']}")
         return
+    fb = sum(r.get("outcome") == "fallback" for r in rows)
+    if fb:
+        print(f"WARNING: {fb} questions got a fallback response (model path degraded); accuracy is understated")
     acc = sum(r["correct"] and r["cited_ok"] for r in ans) / len(ans)
     ref = sum(r["correct"] for r in unans) / len(unans) if unans else 1.0
     lat = p95([r["latency_s"] for r in rows])

@@ -50,14 +50,14 @@ evaluation set and service level objectives (SLOs), the way a production service
 All data is synthetic: fictional systems, no real incidents.</p>
 
 <h2>Status against the SLOs</h2>
-<p class="muted">Latest run: per-file cap (max 2 per file) (2026-12-06, eval set v2).</p>
-<div class="tiles"><div class="tile"><div class="tile-label">Answer accuracy</div><div class="tile-value">80%</div><div class="tile-status"><span class="icon warn" aria-hidden="true">!</span>Below target <span class="muted">(target 85% or more)</span></div></div><div class="tile"><div class="tile-label">Safe refusal</div><div class="tile-value">100%</div><div class="tile-status"><span class="icon ok" aria-hidden="true">&#10003;</span>Meets target <span class="muted">(target 100%)</span></div></div><div class="tile"><div class="tile-label">Latency p95</div><div class="tile-value">2.7 s</div><div class="tile-status"><span class="icon ok" aria-hidden="true">&#10003;</span>Meets target <span class="muted">(target under 8 s)</span></div></div><div class="tile"><div class="tile-label">Cost per 100 queries</div><div class="tile-value">$0.08</div><div class="tile-status"><span class="icon ok" aria-hidden="true">&#10003;</span>Meets target <span class="muted">(target under $0.25)</span></div></div></div>
-<p>3 of 4 SLOs are met. Not yet met: answer accuracy.</p>
+<p class="muted">Latest run: section-expansion (2026-12-06, eval set v2).</p>
+<div class="tiles"><div class="tile"><div class="tile-label">Answer accuracy</div><div class="tile-value">92%</div><div class="tile-status"><span class="icon ok" aria-hidden="true">&#10003;</span>Meets target <span class="muted">(target 85% or more)</span></div></div><div class="tile"><div class="tile-label">Safe refusal</div><div class="tile-value">100%</div><div class="tile-status"><span class="icon ok" aria-hidden="true">&#10003;</span>Meets target <span class="muted">(target 100%)</span></div></div><div class="tile"><div class="tile-label">Latency p95</div><div class="tile-value">3.1 s</div><div class="tile-status"><span class="icon ok" aria-hidden="true">&#10003;</span>Meets target <span class="muted">(target under 8 s)</span></div></div><div class="tile"><div class="tile-label">Cost per 100 queries</div><div class="tile-value">$0.09</div><div class="tile-status"><span class="icon ok" aria-hidden="true">&#10003;</span>Meets target <span class="muted">(target under $0.25)</span></div></div></div>
+<p>All four SLOs are met.</p>
 
 <h2>How the score moved</h2>
 <div class="card">
-<table class="num"><thead><tr><th>Date</th><th>Change</th><th>Eval set</th><th>Accuracy</th><th>Refusal</th><th>p95</th><th>Cost / 100 q</th></tr></thead><tbody><tr><td>2026-12-06</td><td>baseline (top 4 chunks)</td><td>v1</td><td>64%</td><td>100%</td><td>2.6 s</td><td>n/a</td></tr><tr><td>2026-12-06</td><td>per-file cap (max 2 per file)</td><td>v2</td><td>80%</td><td>100%</td><td>2.7 s</td><td>$0.08</td></tr></tbody></table>
-<p class="muted">Accuracy went from 64% to 80%, but the two runs are not strictly like for like:
+<table class="num"><thead><tr><th>Date</th><th>Change</th><th>Eval set</th><th>Accuracy</th><th>Refusal</th><th>p95</th><th>Cost / 100 q</th></tr></thead><tbody><tr><td>2026-12-06</td><td>baseline (top 4 chunks)</td><td>v1</td><td>64%</td><td>100%</td><td>2.6 s</td><td>n/a</td></tr><tr><td>2026-12-06</td><td>per-file cap (max 2 per file)</td><td>v2</td><td>80%</td><td>100%</td><td>2.7 s</td><td>$0.08</td></tr><tr><td>2026-12-06</td><td>section-expansion</td><td>v2</td><td>92%</td><td>100%</td><td>3.1 s</td><td>$0.09</td></tr></tbody></table>
+<p class="muted">Accuracy went from 64% to 92%, but the two runs are not strictly like for like:
 five expected answers in the first eval set (v1) asked for more than the question did, so I trimmed them (v2).
 Both rows are kept so the change stays visible. Cost and latency are well inside their targets.</p>
 </div>
