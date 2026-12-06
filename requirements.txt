@@ -1,5 +1,4 @@
 anthropic
 chromadb
-sentence-transformers
-prometheus-client
 python-dotenv
+prometheus-client

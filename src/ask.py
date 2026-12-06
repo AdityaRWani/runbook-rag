@@ -1,0 +1,64 @@
+"""Answer a question from the runbooks, with citations. Refuses when the documents do not contain the answer."""
+import os
+import re
+import time
+
+import chromadb
+from anthropic import Anthropic
+from dotenv import load_dotenv
+
+from ingest import ROOT
+
+load_dotenv(ROOT / ".env")
+MODEL = os.getenv("RAG_MODEL", "claude-haiku-5-5")
+TOP_K = int(os.getenv("RAG_TOP_K", "4"))
+REFUSAL = "I don't know based on the runbooks."
+
+SYSTEM = f"""You answer on-call questions using ONLY the numbered runbook excerpts provided.
+Rules:
+- If the excerpts do not contain the answer, reply exactly: {REFUSAL}
+- Never invent commands, numbers, names or steps.
+- Be concise. Give commands exactly as written.
+- Cite the source file names you used in square brackets, for example [relay-consumer-lag.md]."""
+
+
+def _collection():
+    return chromadb.PersistentClient(path=str(ROOT / ".chroma")).get_collection("runbooks")
+
+
+def retrieve(question: str, k: int = TOP_K):
+    res = _collection().query(query_texts=[question], n_results=k)
+    return [
+        {"file": m["file"], "section": m["section"], "text": d}
+        for d, m in zip(res["documents"][0], res["metadatas"][0])
+    ]
+
+
+def ask(question: str, k: int = TOP_K):
+    t0 = time.perf_counter()
+    chunks = retrieve(question, k)
+    context = "\n\n".join(f"[{c['file']}]\n{c['text']}" for c in chunks)
+    msg = Anthropic().messages.create(
+        model=MODEL,
+        max_tokens=400,
+        system=SYSTEM,
+        messages=[{"role": "user", "content": f"Excerpts:\n{context}\n\nQuestion: {question}"}],
+    )
+    answer = msg.content[0].text.strip()
+    cited = sorted(set(re.findall(r"\[([\w\-.]+\.md)\]", answer)))
+    return {
+        "answer": answer,
+        "cited": cited,
+        "retrieved": [c["file"] for c in chunks],
+        "refused": REFUSAL in answer,
+        "latency_s": time.perf_counter() - t0,
+        "tokens_in": msg.usage.input_tokens,
+        "tokens_out": msg.usage.output_tokens,
+    }
+
+
+if __name__ == "__main__":
+    import sys
+
+    r = ask(" ".join(sys.argv[1:]))
+    print(r["answer"], "\n\ncited:", r["cited"], f"\nlatency: {r['latency_s']:.1f}s")
