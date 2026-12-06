@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from ask import MODEL, REFUSAL, TOP_K, ask, retrieve  # noqa: E402
+from ask import MODEL, REFUSAL, TOP_K, ask, retrieve, text_of  # noqa: E402
 
 
 def parse_questions(path):
@@ -35,13 +35,13 @@ def judge(question, expected, actual):
 
     msg = Anthropic().messages.create(
         model=MODEL,
-        max_tokens=5,
+        max_tokens=1000,  # headroom for thinking blocks
         messages=[{"role": "user", "content": (
             "Grade an answer against the expected answer. The answer is CORRECT if it contains the key facts "
             "of the expected answer and nothing that contradicts it. Reply with one word: CORRECT or INCORRECT.\n\n"
             f"Question: {question}\nExpected: {expected}\nActual: {actual}")}],
     )
-    return msg.content[0].text.strip().upper().startswith("CORRECT")
+    return text_of(msg).upper().startswith("CORRECT")
 
 
 def p95(values):

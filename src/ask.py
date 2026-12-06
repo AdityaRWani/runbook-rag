@@ -34,17 +34,22 @@ def retrieve(question: str, k: int = TOP_K):
     ]
 
 
+def text_of(msg) -> str:
+    """Join the text blocks of a response. Some models return thinking blocks first; skip those."""
+    return "".join(b.text for b in msg.content if getattr(b, "type", None) == "text").strip()
+
+
 def ask(question: str, k: int = TOP_K):
     t0 = time.perf_counter()
     chunks = retrieve(question, k)
     context = "\n\n".join(f"[{c['file']}]\n{c['text']}" for c in chunks)
     msg = Anthropic().messages.create(
         model=MODEL,
-        max_tokens=400,
+        max_tokens=2000,  # headroom: thinking blocks count toward this limit
         system=SYSTEM,
         messages=[{"role": "user", "content": f"Excerpts:\n{context}\n\nQuestion: {question}"}],
     )
-    answer = msg.content[0].text.strip()
+    answer = text_of(msg)
     cited = sorted(set(re.findall(r"\[([\w\-.]+\.md)\]", answer)))
     return {
         "answer": answer,
