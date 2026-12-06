@@ -167,7 +167,7 @@ def build():
         first_acc=pct(num(first["accuracy"])), now_acc=pct(num(now["accuracy"])),
         chart1=chart1, tbl1=tbl1,
         legend2=legend(ser2), chart2=chart2, tbl2=tbl2,
-        fail_tbl=fail_tbl, fail_run=esc(fail["run"]),
+        fail_tbl=fail_tbl, fail_run=esc(fail["run"]), fail_count=len(fail["failures"]), fail_note=esc(fail.get("note", "")),
         built=date.today().isoformat(),
     )
 
@@ -233,9 +233,9 @@ All data is synthetic: fictional systems, no real incidents.</p>
 <h2>How the score moved</h2>
 <div class="card">
 {hist_tbl}
-<p class="muted">Accuracy went from {first_acc} to {now_acc}, but the two runs are not strictly like for like:
-five expected answers in the first eval set (v1) asked for more than the question did, so I trimmed them (v2).
-Both rows are kept so the change stays visible. Cost and latency are well inside their targets.</p>
+<p class="muted">Accuracy went from {first_acc} to {now_acc}. Not strictly like for like: the first run used eval
+set v1, in which five expected answers asked for more than the question did, so I trimmed them (v2). All rows are
+kept so the changes stay visible. Cost and latency are well inside their targets.</p>
 </div>
 
 <h2>Experiment 1: how many chunks to retrieve?</h2>
@@ -257,14 +257,29 @@ recall from 76% to 92% for about 50% more context.</p>
 {legend2}
 {chart2}
 <details><summary>Table view</summary>{tbl2}</details>
+<p>Scored with the model, this setting moved accuracy from 80% to 92%: Q18 and Q19, the two failures it was built
+to fix, now pass. <b>Caveat:</b> I designed the fix after seeing those failures, so 92% is measured on the questions
+it was tuned on. A held-out question set is the real test.</p>
 <p class="muted">The section labels are mine and deliberately conservative: an answer can be right from a different
-section. This strategy is available as an opt-in setting and has not yet been scored with the model.</p>
+section.</p>
 </div>
 
 <h2>What still fails</h2>
-<p>Five failures in the latest scored run ({fail_run}). Two are flaws in my expected answers, and I did not change
-them after seeing the results. Tuning the test to the score would make the score meaningless.</p>
+<p>{fail_count} failures in the latest scored run ({fail_run}). {fail_note}</p>
 <div class="card">{fail_tbl}</div>
+
+<h2>Reliability layer</h2>
+<p>The assistant is built to degrade, not fail. Details and targets are in <code>SLO.md</code>; the behaviour is
+covered by 11 failure-injection tests that run without network or cost.</p>
+<ul>
+<li><b>Retries with backoff</b> for timeouts, rate limits and server errors only. With the model failing 40% of the
+time in a simulated run, retries absorbed almost all of it (1 fallback in 40 requests).</li>
+<li><b>Circuit breaker:</b> after 3 failed requests the model is skipped and the caller gets the most relevant runbook
+excerpts, so an outage looks like a degraded answer, not an error.</li>
+<li><b>Spend caps</b> per query and per process, and a fallback when they are hit.</li>
+<li><b>Prometheus metrics and a Grafana dashboard</b> with SLO panels and multi-window burn-rate alerts are defined in
+<code>ops/</code> and <code>dashboards/</code>. The traffic shown there is simulated and labelled as such.</li>
+</ul>
 
 <h2>What I learned</h2>
 <ul>
@@ -283,8 +298,7 @@ in a held-out set.</li>
 <li>30 questions: one question moves a score by about 3 to 4 points, so small differences are suggestive, not proven.</li>
 <li>Synthetic data from one author. Real runbooks are messier.</li>
 <li>One run per setting, no repeat runs, so run-to-run variation is not measured yet.</li>
-<li>Next: score the section-expansion setting with the model, sub-query retrieval for two-system questions,
-and a held-out question set.</li>
+<li>Next: a held-out question set, and sub-query retrieval for two-system questions (Q12).</li>
 </ul>
 
 <footer>Built {built} from <code>eval/history.csv</code> and the experiment files by <code>report/build_report.py</code>.

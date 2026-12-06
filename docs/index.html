@@ -57,9 +57,9 @@ All data is synthetic: fictional systems, no real incidents.</p>
 <h2>How the score moved</h2>
 <div class="card">
 <table class="num"><thead><tr><th>Date</th><th>Change</th><th>Eval set</th><th>Accuracy</th><th>Refusal</th><th>p95</th><th>Cost / 100 q</th></tr></thead><tbody><tr><td>2026-12-06</td><td>baseline (top 4 chunks)</td><td>v1</td><td>64%</td><td>100%</td><td>2.6 s</td><td>n/a</td></tr><tr><td>2026-12-06</td><td>per-file cap (max 2 per file)</td><td>v2</td><td>80%</td><td>100%</td><td>2.7 s</td><td>$0.08</td></tr><tr><td>2026-12-06</td><td>section-expansion</td><td>v2</td><td>92%</td><td>100%</td><td>3.1 s</td><td>$0.09</td></tr></tbody></table>
-<p class="muted">Accuracy went from 64% to 92%, but the two runs are not strictly like for like:
-five expected answers in the first eval set (v1) asked for more than the question did, so I trimmed them (v2).
-Both rows are kept so the change stays visible. Cost and latency are well inside their targets.</p>
+<p class="muted">Accuracy went from 64% to 92%. Not strictly like for like: the first run used eval
+set v1, in which five expected answers asked for more than the question did, so I trimmed them (v2). All rows are
+kept so the changes stay visible. Cost and latency are well inside their targets.</p>
 </div>
 
 <h2>Experiment 1: how many chunks to retrieve?</h2>
@@ -81,14 +81,29 @@ recall from 76% to 92% for about 50% more context.</p>
 <div class="legend"><span class="key"><span class="swatch s1"></span>Right file retrieved</span><span class="key"><span class="swatch s2"></span>Right section retrieved</span></div>
 <svg class="chart" viewBox="0 0 760 356" role="img" aria-label="File recall and section recall by strategy"><line class="grid" x1="255" y1="8" x2="255" y2="330"/><text class="tick" x="255" y="348" text-anchor="middle">0%</text><line class="grid" x1="366.25" y1="8" x2="366.25" y2="330"/><text class="tick" x="366.25" y="348" text-anchor="middle">25%</text><line class="grid" x1="477.5" y1="8" x2="477.5" y2="330"/><text class="tick" x="477.5" y="348" text-anchor="middle">50%</text><line class="grid" x1="588.75" y1="8" x2="588.75" y2="330"/><text class="tick" x="588.75" y="348" text-anchor="middle">75%</text><line class="grid" x1="700.0" y1="8" x2="700.0" y2="330"/><text class="tick" x="700.0" y="348" text-anchor="middle">100%</text><g class="row"><title>current: top 4, max 2 per file: file 96%, section 76%, 907 characters</title><text class="rowlabel" x="0" y="35.0">current: top 4, max 2 per file</text><path class="bar s1" d="M255,16.0h423.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-423.2z"/><text class="value" x="688.2" y="27.0">96%</text><path class="bar s2" d="M255,32.0h334.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-334.2z"/><text class="value" x="599.2" y="43.0">76%</text></g><g class="row"><title>k = 6, max 2 per file: file 96%, section 76%, 1325 characters</title><text class="rowlabel" x="0" y="81.0">k = 6, max 2 per file</text><path class="bar s1" d="M255,62.0h423.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-423.2z"/><text class="value" x="688.2" y="73.0">96%</text><path class="bar s2" d="M255,78.0h334.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-334.2z"/><text class="value" x="599.2" y="89.0">76%</text></g><g class="row"><title>k = 8, max 2 per file: file 100%, section 80%, 1786 characters</title><text class="rowlabel" x="0" y="127.0">k = 8, max 2 per file</text><path class="bar s1" d="M255,108.0h441.0a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-441.0z"/><text class="value" x="706.0" y="119.0">100%</text><path class="bar s2" d="M255,124.0h352.0a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-352.0z"/><text class="value" x="617.0" y="135.0">80%</text></g><g class="row"><title>top 4 + key sections of top 1 file: file 96%, section 92%, 1363 characters</title><text class="rowlabel" x="0" y="173.0">top 4 + key sections of top 1 file</text><path class="bar s1" d="M255,154.0h423.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-423.2z"/><text class="value" x="688.2" y="165.0">96%</text><path class="bar s2" d="M255,170.0h405.40000000000003a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-405.40000000000003z"/><text class="value" x="670.4000000000001" y="181.0">92%</text></g><g class="row"><title>top 4 + key sections of top 2 files: file 96%, section 92%, 1890 characters</title><text class="rowlabel" x="0" y="219.0">top 4 + key sections of top 2 files</text><path class="bar s1" d="M255,200.0h423.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-423.2z"/><text class="value" x="688.2" y="211.0">96%</text><path class="bar s2" d="M255,216.0h405.40000000000003a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-405.40000000000003z"/><text class="value" x="670.4000000000001" y="227.0">92%</text></g><g class="row"><title>top 4 + key sections of top 3 files: file 96%, section 96%, 2082 characters</title><text class="rowlabel" x="0" y="265.0">top 4 + key sections of top 3 files</text><path class="bar s1" d="M255,246.0h423.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-423.2z"/><text class="value" x="688.2" y="257.0">96%</text><path class="bar s2" d="M255,262.0h423.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-423.2z"/><text class="value" x="688.2" y="273.0">96%</text></g><g class="row"><title>top 4 + whole top-1 file: file 96%, section 92%, 1514 characters</title><text class="rowlabel" x="0" y="311.0">top 4 + whole top-1 file</text><path class="bar s1" d="M255,292.0h423.2a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-423.2z"/><text class="value" x="688.2" y="303.0">96%</text><path class="bar s2" d="M255,308.0h405.40000000000003a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-405.40000000000003z"/><text class="value" x="670.4000000000001" y="319.0">92%</text></g></svg>
 <details><summary>Table view</summary><table class="num"><thead><tr><th>Strategy</th><th>File recall</th><th>Section recall</th><th>Context (chars)</th><th>Section misses</th></tr></thead><tbody><tr><td>current: top 4, max 2 per file</td><td>96%</td><td>76%</td><td>907</td><td>Q12, Q18, Q19, Q25, Q27, Q28</td></tr><tr><td>k = 6, max 2 per file</td><td>96%</td><td>76%</td><td>1325</td><td>Q12, Q18, Q19, Q25, Q27, Q28</td></tr><tr><td>k = 8, max 2 per file</td><td>100%</td><td>80%</td><td>1786</td><td>Q18, Q19, Q25, Q27, Q28</td></tr><tr><td>top 4 + key sections of top 1 file</td><td>96%</td><td>92%</td><td>1363</td><td>Q12, Q28</td></tr><tr><td>top 4 + key sections of top 2 files</td><td>96%</td><td>92%</td><td>1890</td><td>Q12, Q28</td></tr><tr><td>top 4 + key sections of top 3 files</td><td>96%</td><td>96%</td><td>2082</td><td>Q12</td></tr><tr><td>top 4 + whole top-1 file</td><td>96%</td><td>92%</td><td>1514</td><td>Q12, Q28</td></tr></tbody></table></details>
+<p>Scored with the model, this setting moved accuracy from 80% to 92%: Q18 and Q19, the two failures it was built
+to fix, now pass. <b>Caveat:</b> I designed the fix after seeing those failures, so 92% is measured on the questions
+it was tuned on. A held-out question set is the real test.</p>
 <p class="muted">The section labels are mine and deliberately conservative: an answer can be right from a different
-section. This strategy is available as an opt-in setting and has not yet been scored with the model.</p>
+section.</p>
 </div>
 
 <h2>What still fails</h2>
-<p>Five failures in the latest scored run (per-file cap (eval set v2)). Two are flaws in my expected answers, and I did not change
-them after seeing the results. Tuning the test to the score would make the score meaningless.</p>
-<div class="card"><table class="wrap"><thead><tr><th>Question</th><th>Type</th><th>What happened</th><th>Action</th></tr></thead><tbody><tr><td>Q10</td><td>Eval flaw</td><td>Correct severity (P1). The expected answer also demanded &quot;page the incident commander&quot;, which the question did not ask.</td><td>Left as is, not tuned to the results.</td></tr><tr><td>Q28</td><td>Mostly eval flaw</td><td>Right cause (expired partner key), but the answer quoted only the review title and omitted details the expected answer demanded.</td><td>Left as is. Thin retrieval noted.</td></tr><tr><td>Q18</td><td>Real: caused by the cap</td><td>Correct severity, then claimed there were no remediation steps. The Steps section of the right file was not retrieved.</td><td>Fixed in retrieval by adding key sections of the top file (opt-in).</td></tr><tr><td>Q19</td><td>Real: caused by the cap</td><td>Left out &quot;page the incident commander&quot;. The Escalation section was not retrieved.</td><td>Same fix as Q18.</td></tr><tr><td>Q12</td><td>Real: retrieval miss</td><td>Needs two runbooks. The LedgerDB runbook was never retrieved. The assistant correctly said it could not give those steps.</td><td>Open. Next: sub-query retrieval.</td></tr></tbody></table></div>
+<p>2 failures in the latest scored run (section expansion, eval set v2). Q28 is a flaw in my expected answer, not the assistant, and I did not change it after seeing the results. Tuning the test to the score would make the score meaningless. Q18 and Q19 failed in the previous run and now pass.</p>
+<div class="card"><table class="wrap"><thead><tr><th>Question</th><th>Type</th><th>What happened</th><th>Action</th></tr></thead><tbody><tr><td>Q12</td><td>Real: retrieval miss</td><td>Needs two runbooks (a stuck Nimbus job and LedgerDB blocking). The LedgerDB runbook was never retrieved. The assistant correctly said it could not give those steps rather than inventing them.</td><td>Open. Next: sub-query retrieval, one query per system.</td></tr><tr><td>Q28</td><td>Eval flaw</td><td>The answer gives the right cause (expired partner key) and the 2 hour delay. The expected answer also demanded &quot;no KeyExpiring alert&quot; and &quot;finished at 06:40&quot;, which the question did not ask for.</td><td>Left as is, not tuned to the results.</td></tr></tbody></table></div>
+
+<h2>Reliability layer</h2>
+<p>The assistant is built to degrade, not fail. Details and targets are in <code>SLO.md</code>; the behaviour is
+covered by 11 failure-injection tests that run without network or cost.</p>
+<ul>
+<li><b>Retries with backoff</b> for timeouts, rate limits and server errors only. With the model failing 40% of the
+time in a simulated run, retries absorbed almost all of it (1 fallback in 40 requests).</li>
+<li><b>Circuit breaker:</b> after 3 failed requests the model is skipped and the caller gets the most relevant runbook
+excerpts, so an outage looks like a degraded answer, not an error.</li>
+<li><b>Spend caps</b> per query and per process, and a fallback when they are hit.</li>
+<li><b>Prometheus metrics and a Grafana dashboard</b> with SLO panels and multi-window burn-rate alerts are defined in
+<code>ops/</code> and <code>dashboards/</code>. The traffic shown there is simulated and labelled as such.</li>
+</ul>
 
 <h2>What I learned</h2>
 <ul>
@@ -107,8 +122,7 @@ in a held-out set.</li>
 <li>30 questions: one question moves a score by about 3 to 4 points, so small differences are suggestive, not proven.</li>
 <li>Synthetic data from one author. Real runbooks are messier.</li>
 <li>One run per setting, no repeat runs, so run-to-run variation is not measured yet.</li>
-<li>Next: score the section-expansion setting with the model, sub-query retrieval for two-system questions,
-and a held-out question set.</li>
+<li>Next: a held-out question set, and sub-query retrieval for two-system questions (Q12).</li>
 </ul>
 
 <footer>Built 2026-12-06 from <code>eval/history.csv</code> and the experiment files by <code>report/build_report.py</code>.

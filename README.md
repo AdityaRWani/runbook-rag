@@ -1,29 +1,39 @@
 # runbook-rag
 
-A runbook RAG assistant, run like a production service. It answers "what do I do when X fails?" from runbooks and post-incident reviews, cites its sources, and refuses when the documents do not hold the answer.
+A runbook RAG assistant, run like a production service. It answers "what do I do when X fails?" from runbooks and post-incident reviews, cites its sources, refuses when the documents do not hold the answer, and degrades to plain runbook excerpts when the model is unavailable.
 
 All data is synthetic: fictional systems (Nimbus scheduler, Relay queue, LedgerDB, Gatewayd, Courier), no real incidents.
 
-## Status (week 3 of 5)
+## Status (week 4 of 5)
 | SLO | Target | Latest run |
 |---|---|---|
-| Answer accuracy | 85% or more | 80% (not met) |
-| Safe refusal | 100% | 100% |
-| Latency p95 | under 8 s | 2.7 s |
-| Cost per 100 queries | under $0.25 | $0.08 |
+| Answer accuracy | 85% or more | 92% (met) |
+| Safe refusal | 100% | 100% (met) |
+| Latency p95 | under 8 s | 3.1 s (met) |
+| Cost per 100 queries | under $0.25 | $0.09 (met) |
+| Availability (online) | 99% | defined and alerting configured; not yet measured on real traffic |
 
-Latest scored run: per-file cap, eval set v2, 30 questions (5 unanswerable). Full results page: [`docs/index.html`](docs/index.html). Narrative: [`eval/RESULTS.md`](eval/RESULTS.md).
+Latest scored run: section expansion, eval set v2, 30 questions (5 unanswerable). Results page: [`docs/index.html`](docs/index.html). Narrative: [`eval/RESULTS.md`](eval/RESULTS.md). Targets and failure behaviour: [`SLO.md`](SLO.md).
+
+**Caveat:** the section-expansion fix was designed after seeing the failures it fixes, so 92% is measured on the questions it was tuned on. A held-out question set is the real test and is still to do.
 
 ## What I found so far
 - With 4 retrieved chunks, results came from only 1.4 distinct files: one file crowded out the others. A per-file cap fixed that at about half the context of simply retrieving more.
-- The cap then cut out answer sections of the right file. File recall could not see this; section recall and the full evaluation did.
-- Five expected answers in my first eval set asked for more than the questions did. I trimmed them once, kept both score rows, and moved further tuning to a held-out set.
+- The cap then cut out answer sections of the right file. File recall could not see this; section recall and the full evaluation did. Adding the key sections of the top file took accuracy from 80% to 92%.
+- Five expected answers in my first eval set asked for more than the questions did. I trimmed them once, kept both score rows, and left the remaining over-specified one (Q28) alone rather than tune the test to the score.
 
 ## How it works
 1. `src/ingest.py` splits documents by heading into 119 chunks (local Chroma store, default embeddings).
-2. `src/ask.py` retrieves the top chunks (max 2 per file), asks Claude to answer only from them with file citations, and refuses with a fixed phrase otherwise. Opt-in `RAG_EXPAND_FILES=1` adds the key sections of the top file.
-3. `eval/run.py` scores all questions (accuracy, refusal, latency, cost) and appends to `eval/history.csv`. `--retrieval-only` runs free, without any API call.
-4. `report/build_report.py` builds the results page from the data files.
+2. `src/ask.py` retrieves the top chunks (max 2 per file, plus the key sections of the top file), asks Claude to answer only from them with file citations, and refuses with a fixed phrase otherwise.
+3. Reliability (`src/reliability.py`): retries with backoff for transient errors only, a circuit breaker, per-query and per-process spend caps, and a fallback that returns runbook excerpts. Prometheus metrics in `src/metrics.py`.
+4. `eval/run.py` scores all questions and appends to `eval/history.csv`. `--retrieval-only` runs free, without any API call.
+5. `report/build_report.py` builds the results page from the data files.
+
+## Reliability and observability
+- 11 failure-injection tests, no network or cost: `python -m unittest discover -s tests -v`. They cover retries, a non-retryable error, the breaker opening and recovering, both cost caps, an empty retrieval and a missing index.
+- Simulated traffic (fake model, zero cost, clearly not evaluation data) walks through normal, slow, degraded, outage and recovery phases: `python src/simulate.py --duration 900`.
+- Prometheus and Grafana: `docker compose -f ops/docker-compose.yml up -d`, then open Grafana on port 3000. The dashboard (`dashboards/rag-slo.json`) and alert rules (`ops/prometheus/alerts.yml`, multi-window burn rates) are provisioned automatically. Regenerate the dashboard with `python ops/gen_dashboard.py`.
+- Verified here: tests, YAML and JSON validity, and the metrics endpoint under injected failures. Not yet verified: the dashboard rendering and the alert expressions inside a running Prometheus and Grafana.
 
 ## Run it
 ```
@@ -33,14 +43,17 @@ copy .env.example .env        # add your API key and token prices; set a spendin
 .venv\Scripts\python eval\run.py --retrieval-only
 .venv\Scripts\python eval\run.py --note my-run
 .venv\Scripts\python report\build_report.py
+.venv\Scripts\python src\serve.py        # GET /ask?q=...  metrics on :8000
 ```
 
 ## Layout
 - `data/runbooks/`, `data/postmortems/`: synthetic documents
 - `eval/`: questions, runner, experiments, history, failure analysis
-- `src/`: ingest and ask
+- `src/`: ingest, ask, reliability, metrics, service, simulator
+- `tests/`: failure-injection tests
+- `ops/`, `dashboards/`: Prometheus, Grafana, alert rules
 - `report/`, `docs/`: results page builder and output
-- `SLO.md`: service level objectives
+- `SLO.md`: service level objectives and failure behaviour
 
 ## Limits
-30 questions (one question moves a score by 3 to 4 points), one author, synthetic data, one run per setting. Next: score section expansion with the model, sub-query retrieval for questions spanning two systems, a held-out question set, then the reliability layer (timeouts, retries, Prometheus, Grafana).
+30 questions (one question moves a score by 3 to 4 points), one author, synthetic data, one run per setting. The breaker and budget are per process. Next: a held-out question set, sub-query retrieval for questions spanning two systems (Q12), a freshness check for stale runbooks, and a public write-up.

@@ -1,10 +1,8 @@
 {
-  "run": "per-file cap (eval set v2)",
+  "run": "section expansion, eval set v2",
+  "note": "Q28 is a flaw in my expected answer, not the assistant, and I did not change it after seeing the results. Tuning the test to the score would make the score meaningless. Q18 and Q19 failed in the previous run and now pass.",
   "failures": [
-    {"id": "Q10", "type": "Eval flaw", "what": "Correct severity (P1). The expected answer also demanded \"page the incident commander\", which the question did not ask.", "action": "Left as is, not tuned to the results."},
-    {"id": "Q28", "type": "Mostly eval flaw", "what": "Right cause (expired partner key), but the answer quoted only the review title and omitted details the expected answer demanded.", "action": "Left as is. Thin retrieval noted."},
-    {"id": "Q18", "type": "Real: caused by the cap", "what": "Correct severity, then claimed there were no remediation steps. The Steps section of the right file was not retrieved.", "action": "Fixed in retrieval by adding key sections of the top file (opt-in)."},
-    {"id": "Q19", "type": "Real: caused by the cap", "what": "Left out \"page the incident commander\". The Escalation section was not retrieved.", "action": "Same fix as Q18."},
-    {"id": "Q12", "type": "Real: retrieval miss", "what": "Needs two runbooks. The LedgerDB runbook was never retrieved. The assistant correctly said it could not give those steps.", "action": "Open. Next: sub-query retrieval."}
+    {"id": "Q12", "type": "Real: retrieval miss", "what": "Needs two runbooks (a stuck Nimbus job and LedgerDB blocking). The LedgerDB runbook was never retrieved. The assistant correctly said it could not give those steps rather than inventing them.", "action": "Open. Next: sub-query retrieval, one query per system."},
+    {"id": "Q28", "type": "Eval flaw", "what": "The answer gives the right cause (expired partner key) and the 2 hour delay. The expected answer also demanded \"no KeyExpiring alert\" and \"finished at 06:40\", which the question did not ask for.", "action": "Left as is, not tuned to the results."}
   ]
 }

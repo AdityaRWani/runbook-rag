@@ -39,3 +39,10 @@ Available now as an opt-in: `RAG_EXPAND_FILES=1`. Not yet scored with the LLM.
 1. Score `RAG_EXPAND_FILES=1` with a full LLM run.
 2. Sub-query retrieval for questions that span two systems (Q12).
 3. Write 10 held-out questions and score them once, untouched.
+
+## Run 3: section expansion (2026-12-06, eval set v2)
+Accuracy 92%, refusal 100%, p95 3.1 s, cost $0.09 per 100 queries. Q18 and Q19 (the failures this fix targeted) now pass, and Q10 passes too (the extra Escalation section now reaches the model). Two failures remain: Q12 (real retrieval miss: the LedgerDB runbook is never retrieved) and Q28 (over-specified expected answer, left as is).
+Caveat: the fix was designed after seeing Q18 and Q19, so this score is on the set it was tuned on. Section expansion is now the default (`RAG_EXPAND_FILES=1`).
+
+## Week 4: reliability layer
+Retries (transient errors only), circuit breaker, per-query and per-process spend caps, fallback to runbook excerpts, Prometheus metrics, Grafana dashboard and burn-rate alert rules. 11 failure-injection tests pass. In a simulated stress run: at 40% model errors retries absorbed nearly everything (1 fallback in 40 requests); at 100% errors the breaker opened after the first few failures and every later request received excerpts. Not yet verified inside running Prometheus and Grafana (Docker was not running).

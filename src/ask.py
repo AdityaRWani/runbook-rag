@@ -20,7 +20,7 @@ MODEL = os.getenv("RAG_MODEL", "claude-haiku-5-5")
 TOP_K = int(os.getenv("RAG_TOP_K", "4"))
 MAX_PER_FILE = int(os.getenv("RAG_MAX_PER_FILE", "2"))  # per-file cap; set high to disable
 CANDIDATES = int(os.getenv("RAG_CANDIDATES", "30"))  # how deep to look before applying the cap
-EXPAND_FILES = int(os.getenv("RAG_EXPAND_FILES", "0"))  # 0 = off; N = add key sections of the top N files
+EXPAND_FILES = int(os.getenv("RAG_EXPAND_FILES", "1"))  # N = add key sections of the top N files; 0 = off
 KEY_SECTIONS = {"Overview", "Symptoms", "Steps", "Escalation"}
 REFUSAL = "I don't know based on the runbooks."
 
@@ -77,7 +77,7 @@ def _expand(chunks):
     """Add the key sections (Overview, Symptoms, Steps, Escalation) of the top-ranked files.
 
     The per-file cap can leave the answer section of the right file out (Q18, Q19). Post-incident
-    reviews are short, so all their sections are added. Off by default: set RAG_EXPAND_FILES=1."""
+    reviews are short, so all their sections are added. On by default (scored 92% vs 80% without); set RAG_EXPAND_FILES=0 to turn off."""
     have = {(c["file"], c["section"]) for c in chunks}
     out = list(chunks)
     for f in list(dict.fromkeys(c["file"] for c in chunks))[:EXPAND_FILES]:
