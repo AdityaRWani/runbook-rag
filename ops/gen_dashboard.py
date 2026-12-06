@@ -13,8 +13,21 @@ P50 = "histogram_quantile(0.50, sum(rate(rag_request_latency_seconds_bucket[5m])
 
 _id = [0]
 
+# Fixed series colours (same hues as the results page palette): colour follows meaning, not series order.
+BLUE, ORANGE, GREEN, RED, VIOLET, MAGENTA, AQUA, YELLOW = (
+    "#338ced", "#e76624", "#0aac23", "#dc3c3d", "#9887ef", "#e24d8b", "#00a888", "#d28e05")
 
-def panel(kind, title, x, y, w, h, targets, unit="short", thresholds=None, desc="", line=False, extra=None, mappings=None, stack=False):
+
+def overrides(colors):
+    """colors: {series name: hex}. A name starting with ~ is a regex."""
+    out = []
+    for name, hexcolor in (colors or {}).items():
+        matcher = {"id": "byRegexp", "options": name[1:]} if name.startswith("~") else {"id": "byName", "options": name}
+        out.append({"matcher": matcher, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": hexcolor}}]})
+    return out
+
+
+def panel(kind, title, x, y, w, h, targets, unit="short", thresholds=None, desc="", line=False, extra=None, mappings=None, stack=False, colors=None, soft_max=None):
     _id[0] += 1
     steps = thresholds or [{"color": "green", "value": None}]
     defaults = {"unit": unit, "thresholds": {"mode": "absolute", "steps": steps}, "color": {"mode": "thresholds" if kind == "stat" else "palette-classic"}}
@@ -26,9 +39,12 @@ def panel(kind, title, x, y, w, h, targets, unit="short", thresholds=None, desc=
             defaults["custom"].update({"stacking": {"mode": "normal"}, "fillOpacity": 40})
         if line:
             defaults["custom"]["thresholdsStyle"] = {"mode": "line"}
+        if soft_max is not None:  # keep threshold lines in view and a zero line off the axis edge
+            defaults["min"] = 0
+            defaults["custom"]["axisSoftMax"] = soft_max
     p = {
         "id": _id[0], "type": kind, "title": title, "description": desc, "datasource": DS,
-        "gridPos": {"x": x, "y": y, "w": w, "h": h}, "fieldConfig": {"defaults": defaults, "overrides": []},
+        "gridPos": {"x": x, "y": y, "w": w, "h": h}, "fieldConfig": {"defaults": defaults, "overrides": overrides(colors)},
         "targets": [{"refId": chr(65 + i), "expr": e, "legendFormat": lf, "datasource": DS} for i, (e, lf) in enumerate(targets)],
         "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "graphMode": "area"} if kind == "stat"
         else {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
@@ -52,24 +68,30 @@ panels = [
           [{"color": "red", "value": None}, {"color": "yellow", "value": 0.2}, {"color": "green", "value": 0.5}],
           "Spend left before the service falls back to excerpts."),
     panel("timeseries", "Requests by outcome", 0, 4, 12, 8, [('sum by (outcome) (rate(rag_requests_total[1m]))', "{{outcome}}")], "reqps",
-          desc="answered / refused / fallback / error. Fallback means the model path failed and excerpts were returned.", stack=True),
+          desc="answered / refused / fallback / error. Fallback means the model path failed and excerpts were returned.", stack=True,
+          colors={"answered": GREEN, "refused": BLUE, "fallback": ORANGE, "error": RED}),
     panel("timeseries", "Latency p50 and p95 vs SLO", 12, 4, 12, 8, [(P95, "p95"), (P50, "p50")], "s", red_above(8),
-          "Dashed line = 8 s SLO.", line=True),
+          "Dashed line = 8 s SLO.", line=True, colors={"p95": BLUE, "p50": AQUA}),
     panel("timeseries", "Error budget burn rate", 0, 12, 12, 8,
           [("(1 - " + AVAIL.format(w="5m") + ") / 0.01", "5m burn"), ("(1 - " + AVAIL.format(w="1h") + ") / 0.01", "1h burn")], "short",
           [{"color": "green", "value": None}, {"color": "orange", "value": 6}, {"color": "red", "value": 14.4}],
-          "1.0 = spending the 1% error budget exactly on schedule. Alerts: fast burn 14.4, slow burn 6.", line=True),
+          "1.0 = spending the 1% error budget exactly on schedule. Alerts: fast burn 14.4, slow burn 6. A flat line at 0 means no errors in that window.",
+          line=True, soft_max=20, colors={"5m burn": BLUE, "1h burn": VIOLET}),
     panel("timeseries", "Model attempts and fallbacks", 12, 12, 12, 8,
           [("sum by (result) (rate(rag_llm_attempts_total[1m]))", "attempt: {{result}}"),
            ("sum by (reason) (rate(rag_fallbacks_total[1m]))", "fallback: {{reason}}")], "ops",
-          desc="Retries show as retryable_error attempts; fallbacks are grouped by reason (breaker_open, llm_failed, ...)."),
+          desc="Retries show as retryable_error attempts; fallbacks are grouped by reason (breaker_open, llm_failed, ...).",
+          colors={"attempt: ok": GREEN, "attempt: retryable_error": YELLOW, "attempt: fatal_error": RED,
+                  "fallback: breaker_open": MAGENTA, "fallback: llm_failed": VIOLET,
+                  "fallback: query_cost_cap": AQUA, "fallback: budget_exhausted": ORANGE}),
     panel("stat", "Circuit breaker", 0, 20, 6, 5, [("max(rag_circuit_breaker_open)", "")], "none",
           [{"color": "green", "value": None}, {"color": "red", "value": 1}], "Open = the model is skipped and excerpts are served.",
           mappings=[{"type": "value", "options": {"0": {"text": "CLOSED"}, "1": {"text": "OPEN"}}}]),
     panel("stat", "Refusal rate (5m)", 6, 20, 6, 5,
           [('sum(rate(rag_requests_total{outcome="refused"}[5m])) / sum(rate(rag_requests_total[5m]))', "")], "percentunit",
           desc="Refusals are correct when the documents lack the answer. A sudden rise can mean retrieval broke."),
-    panel("timeseries", "Tokens per second", 12, 20, 12, 5, [("sum by (direction) (rate(rag_tokens_total[1m]))", "{{direction}}")], "short"),
+    panel("timeseries", "Tokens per second", 12, 20, 12, 5, [("sum by (direction) (rate(rag_tokens_total[1m]))", "{{direction}}")], "short",
+          colors={"in": BLUE, "out": ORANGE}),
 ]
 
 dashboard = {
