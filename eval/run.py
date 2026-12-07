@@ -56,8 +56,10 @@ def main():
     ap.add_argument("--retrieval-only", action="store_true")
     ap.add_argument("--note", default="")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--questions", default=str(ROOT / "eval" / "questions.md"), help="question file to score")
+    ap.add_argument("--eval-set", default=EVAL_SET, help="label recorded in history.csv (e.g. heldout-v1)")
     a = ap.parse_args()
-    qs = parse_questions(ROOT / "eval" / "questions.md")[: a.limit]
+    qs = parse_questions(Path(a.questions))[: a.limit]
     rows = []
     for q in qs:
         if a.retrieval_only:
@@ -102,7 +104,7 @@ def main():
     if not hist.exists():
         hist.write_text("date,change,eval_set,accuracy,refusal,p95_s,cost_per_100q" + chr(10), encoding="utf-8")
     with open(hist, "a", encoding="utf-8") as f:
-        f.write(f"{stamp},{(a.note or MODEL).replace(',', ' ')},{EVAL_SET},{acc:.2f},{ref:.2f},{lat:.1f},{cost.lstrip('$')}" + chr(10))
+        f.write(f"{stamp},{(a.note or MODEL).replace(',', ' ')},{a.eval_set},{acc:.2f},{ref:.2f},{lat:.1f},{cost.lstrip('$')}" + chr(10))
 
 if __name__ == "__main__":
     main()

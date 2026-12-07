@@ -121,7 +121,17 @@ def table(headers, rows, cls=""):
 
 def build():
     history, ret, sec, fail = load()
-    last = history[-1]
+    main = [r for r in history if not r["eval_set"].startswith("heldout")]
+    held = [r for r in history if r["eval_set"].startswith("heldout")]
+    last = main[-1]
+    if held:
+        h = held[-1]
+        heldout = (f"<p>Scored once on {esc(h['date'])} ({esc(h['eval_set'])}): accuracy <b>{pct(num(h['accuracy']))}</b>, "
+                   f"refusal <b>{pct(num(h['refusal']))}</b>. Compare with {pct(num(last['accuracy']))} on the set the system was "
+                   f"tuned against. The gap, if any, is the overfitting.</p>")
+    else:
+        heldout = ("<p>10 new questions about documents the tuning questions never touched. They were committed before "
+                   "their first run, and will be scored once with no changes made in response. Not scored yet.</p>")
 
     # Run history table
     hist_rows = []
@@ -154,13 +164,13 @@ def build():
     fail_tbl = table(["Question", "Type", "What happened", "Action"],
                      [[esc(f["id"]), esc(f["type"]), esc(f["what"]), esc(f["action"])] for f in fail["failures"]], "wrap")
 
-    first, now = history[0], history[-1]
+    first, now = main[0], main[-1]
     missed = [name for name, key, target, op, _ in SLOS if meets(num(last[key]), op, target) is not True]
     slo_note = ("All four SLOs are met." if not missed else
                 f"{len(SLOS) - len(missed)} of {len(SLOS)} SLOs are met. Not yet met: {', '.join(missed).lower()}.")
     return PAGE.format(
         css=CSS,
-        slo_note=esc(slo_note),
+        slo_note=esc(slo_note), heldout=heldout,
         tiles=slo_tiles(last),
         last_note=esc(f'Latest run: {last["change"]} ({last["date"]}, eval set {last["eval_set"]}).'),
         hist_tbl=hist_tbl,
@@ -263,6 +273,9 @@ it was tuned on. A held-out question set is the real test.</p>
 <p class="muted">The section labels are mine and deliberately conservative: an answer can be right from a different
 section.</p>
 </div>
+
+<h2>Held-out check</h2>
+<div class="card">{heldout}</div>
 
 <h2>What still fails</h2>
 <p>{fail_count} failures in the latest scored run ({fail_run}). {fail_note}</p>

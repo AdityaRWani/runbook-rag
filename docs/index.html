@@ -88,6 +88,9 @@ it was tuned on. A held-out question set is the real test.</p>
 section.</p>
 </div>
 
+<h2>Held-out check</h2>
+<div class="card"><p>10 new questions about documents the tuning questions never touched. They were committed before their first run, and will be scored once with no changes made in response. Not scored yet.</p></div>
+
 <h2>What still fails</h2>
 <p>2 failures in the latest scored run (section expansion, eval set v2). Q28 is a flaw in my expected answer, not the assistant, and I did not change it after seeing the results. Tuning the test to the score would make the score meaningless. Q18 and Q19 failed in the previous run and now pass.</p>
 <div class="card"><table class="wrap"><thead><tr><th>Question</th><th>Type</th><th>What happened</th><th>Action</th></tr></thead><tbody><tr><td>Q12</td><td>Real: retrieval miss</td><td>Needs two runbooks (a stuck Nimbus job and LedgerDB blocking). The LedgerDB runbook was never retrieved. The assistant correctly said it could not give those steps rather than inventing them.</td><td>Open. Next: sub-query retrieval, one query per system.</td></tr><tr><td>Q28</td><td>Eval flaw</td><td>The answer gives the right cause (expired partner key) and the 2 hour delay. The expected answer also demanded &quot;no KeyExpiring alert&quot; and &quot;finished at 06:40&quot;, which the question did not ask for.</td><td>Left as is, not tuned to the results.</td></tr></tbody></table></div>
