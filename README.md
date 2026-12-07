@@ -63,4 +63,4 @@ copy .env.example .env        # add your API key and token prices; set a spendin
 - `SLO.md`: service level objectives and failure behaviour
 
 ## Limits
-30 questions (one question moves a score by 3 to 4 points), one author, synthetic data, one run per setting. The breaker and budget are per process. The 10-question held-out set scored 100% but is small and easy; a harder heldout-v2 is needed. Next: a freshness check for stale runbooks, sub-query retrieval for questions spanning two systems (Q12), and a public write-up.
+30 questions (one question moves a score by 3 to 4 points), one author, synthetic data, one run per setting. The breaker and budget are per process. The 10-question held-out set scored 100% but is small and easy; a harder heldout-v2 is needed. Runbook freshness is checked (`python src/freshness.py`, `rag_stale_runbooks` metric and alert; answers list `stale_sources`). Next: sub-query retrieval for questions spanning two systems (Q12), and a public write-up.

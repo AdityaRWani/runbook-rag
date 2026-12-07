@@ -12,6 +12,7 @@ from anthropic import Anthropic, APIConnectionError, InternalServerError, RateLi
 from dotenv import load_dotenv
 
 import metrics
+from freshness import not_fresh
 from ingest import ROOT
 from reliability import Budget, CircuitBreaker, call_with_retries, cost_usd, estimate_cost
 
@@ -141,6 +142,7 @@ def _finish(t0, outcome, answer, chunks, reason=None, attempts=0, tokens_in=0, t
     return {
         "answer": answer,
         "cited": cited,
+        "stale_sources": sorted(set(cited or [c["file"] for c in chunks]) & not_fresh()),
         "retrieved": [c["file"] for c in chunks],
         "refused": REFUSAL in answer,
         "outcome": outcome,

@@ -14,7 +14,7 @@ Two kinds of SLO, because quality and availability are measured differently.
 | Availability: requests handled by the model path (answered or refused) | 99% | `rag_requests_total{outcome}` |
 | Latency p95 | under 8 s | `rag_request_latency_seconds` |
 | Cost per 100 queries | under $0.25 (a real run measured about $0.08) | `rag_cost_dollars_total` |
-| Runbook freshness | 0 runbooks older than 90 days | planned, week 5 |
+| Runbook freshness | 0 runbooks older than 90 days (a missing date also counts) | `rag_stale_runbooks`, alert `RagStaleRunbooks`; list them with `python src/freshness.py` |
 
 Error budget: the availability SLO of 99% leaves 1% of requests. Burn rate = (1 - availability) / 0.01, so a burn rate of 1 spends the budget exactly on schedule. Alerts use two windows that must agree, so a short blip does not page: fast burn (14.4x over 5 min and 1 h, pages) and slow burn (6x over 30 min and 6 h, ticket). See `ops/prometheus/alerts.yml`.
 

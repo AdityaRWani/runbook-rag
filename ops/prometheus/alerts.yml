@@ -38,6 +38,13 @@ groups:
         labels: {severity: page}
         annotations:
           summary: "Model circuit breaker open: serving runbook excerpts only"
+      - alert: RagStaleRunbooks
+        expr: max(rag_stale_runbooks) > 0
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "A runbook is older than 90 days or has no Last updated date"
+          runbook: "Run python src/freshness.py to list them, then review and re-date each runbook."
       - alert: RagBudgetLow
         expr: rag_budget_remaining_dollars < 0.2
         for: 1m

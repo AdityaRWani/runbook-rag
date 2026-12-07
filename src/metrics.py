@@ -12,6 +12,7 @@ FALLBACKS = Counter("rag_fallbacks_total", "Fallback responses by reason", ["rea
 TOKENS = Counter("rag_tokens_total", "Tokens used", ["direction"])  # in | out
 COST = Counter("rag_cost_dollars_total", "Estimated spend in dollars (needs PRICE_IN_PER_M and PRICE_OUT_PER_M)")
 BUDGET_REMAINING = Gauge("rag_budget_remaining_dollars", "Spend budget left in this process")
+STALE_RUNBOOKS = Gauge("rag_stale_runbooks", "Runbooks older than 90 days or without a readable Last updated date")
 BREAKER_OPEN = Gauge("rag_circuit_breaker_open", "1 while the model circuit breaker is open")
 
 
