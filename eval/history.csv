@@ -2,3 +2,4 @@ date,change,eval_set,accuracy,refusal,p95_s,cost_per_100q
 2026-12-06,baseline (top 4 chunks),v1,0.64,1.00,2.6,n/a
 2026-12-06,per-file cap (max 2 per file),v2,0.80,1.00,2.7,0.08
 2026-12-06,section-expansion,v2,0.92,1.00,3.1,0.09
+2026-12-07,heldout,heldout-v1,1.00,1.00,3.4,0.07

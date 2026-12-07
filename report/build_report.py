@@ -128,7 +128,7 @@ def build():
         h = held[-1]
         heldout = (f"<p>Scored once on {esc(h['date'])} ({esc(h['eval_set'])}): accuracy <b>{pct(num(h['accuracy']))}</b>, "
                    f"refusal <b>{pct(num(h['refusal']))}</b>. Compare with {pct(num(last['accuracy']))} on the set the system was "
-                   f"tuned against. The gap, if any, is the overfitting.</p>")
+                   f"tuned against. No overfitting gap showed, but this is only 8 answerable single-fact questions, so it shows the fix generalised, not that accuracy is 100%.</p>")
     else:
         heldout = ("<p>10 new questions about documents the tuning questions never touched. They were committed before "
                    "their first run, and will be scored once with no changes made in response. Not scored yet.</p>")
@@ -269,7 +269,7 @@ recall from 76% to 92% for about 50% more context.</p>
 <details><summary>Table view</summary>{tbl2}</details>
 <p>Scored with the model, this setting moved accuracy from 80% to 92%: Q18 and Q19, the two failures it was built
 to fix, now pass. <b>Caveat:</b> I designed the fix after seeing those failures, so 92% is measured on the questions
-it was tuned on. A held-out question set is the real test.</p>
+it was tuned on. The held-out set (below) is the real test.</p>
 <p class="muted">The section labels are mine and deliberately conservative: an answer can be right from a different
 section.</p>
 </div>
@@ -321,7 +321,7 @@ in a held-out set.</li>
 <li>30 questions: one question moves a score by about 3 to 4 points, so small differences are suggestive, not proven.</li>
 <li>Synthetic data from one author. Real runbooks are messier.</li>
 <li>One run per setting, no repeat runs, so run-to-run variation is not measured yet.</li>
-<li>Next: a held-out question set, and sub-query retrieval for two-system questions (Q12).</li>
+<li>The held-out set is small (8 answerable questions) and easier than the tuned set. Next: a harder heldout-v2, and sub-query retrieval for two-system questions (Q12).</li>
 </ul>
 
 <footer>Built {built} from <code>eval/history.csv</code> and the experiment files by <code>report/build_report.py</code>.

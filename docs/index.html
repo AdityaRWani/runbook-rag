@@ -56,7 +56,7 @@ All data is synthetic: fictional systems, no real incidents.</p>
 
 <h2>How the score moved</h2>
 <div class="card">
-<table class="num"><thead><tr><th>Date</th><th>Change</th><th>Eval set</th><th>Accuracy</th><th>Refusal</th><th>p95</th><th>Cost / 100 q</th></tr></thead><tbody><tr><td>2026-12-06</td><td>baseline (top 4 chunks)</td><td>v1</td><td>64%</td><td>100%</td><td>2.6 s</td><td>n/a</td></tr><tr><td>2026-12-06</td><td>per-file cap (max 2 per file)</td><td>v2</td><td>80%</td><td>100%</td><td>2.7 s</td><td>$0.08</td></tr><tr><td>2026-12-06</td><td>section-expansion</td><td>v2</td><td>92%</td><td>100%</td><td>3.1 s</td><td>$0.09</td></tr></tbody></table>
+<table class="num"><thead><tr><th>Date</th><th>Change</th><th>Eval set</th><th>Accuracy</th><th>Refusal</th><th>p95</th><th>Cost / 100 q</th></tr></thead><tbody><tr><td>2026-12-06</td><td>baseline (top 4 chunks)</td><td>v1</td><td>64%</td><td>100%</td><td>2.6 s</td><td>n/a</td></tr><tr><td>2026-12-06</td><td>per-file cap (max 2 per file)</td><td>v2</td><td>80%</td><td>100%</td><td>2.7 s</td><td>$0.08</td></tr><tr><td>2026-12-06</td><td>section-expansion</td><td>v2</td><td>92%</td><td>100%</td><td>3.1 s</td><td>$0.09</td></tr><tr><td>2026-12-07</td><td>heldout</td><td>heldout-v1</td><td>100%</td><td>100%</td><td>3.4 s</td><td>$0.07</td></tr></tbody></table>
 <p class="muted">Accuracy went from 64% to 92%. Not strictly like for like: the first run used eval
 set v1, in which five expected answers asked for more than the question did, so I trimmed them (v2). All rows are
 kept so the changes stay visible. Cost and latency are well inside their targets.</p>
@@ -83,13 +83,13 @@ recall from 76% to 92% for about 50% more context.</p>
 <details><summary>Table view</summary><table class="num"><thead><tr><th>Strategy</th><th>File recall</th><th>Section recall</th><th>Context (chars)</th><th>Section misses</th></tr></thead><tbody><tr><td>current: top 4, max 2 per file</td><td>96%</td><td>76%</td><td>907</td><td>Q12, Q18, Q19, Q25, Q27, Q28</td></tr><tr><td>k = 6, max 2 per file</td><td>96%</td><td>76%</td><td>1325</td><td>Q12, Q18, Q19, Q25, Q27, Q28</td></tr><tr><td>k = 8, max 2 per file</td><td>100%</td><td>80%</td><td>1786</td><td>Q18, Q19, Q25, Q27, Q28</td></tr><tr><td>top 4 + key sections of top 1 file</td><td>96%</td><td>92%</td><td>1363</td><td>Q12, Q28</td></tr><tr><td>top 4 + key sections of top 2 files</td><td>96%</td><td>92%</td><td>1890</td><td>Q12, Q28</td></tr><tr><td>top 4 + key sections of top 3 files</td><td>96%</td><td>96%</td><td>2082</td><td>Q12</td></tr><tr><td>top 4 + whole top-1 file</td><td>96%</td><td>92%</td><td>1514</td><td>Q12, Q28</td></tr></tbody></table></details>
 <p>Scored with the model, this setting moved accuracy from 80% to 92%: Q18 and Q19, the two failures it was built
 to fix, now pass. <b>Caveat:</b> I designed the fix after seeing those failures, so 92% is measured on the questions
-it was tuned on. A held-out question set is the real test.</p>
+it was tuned on. The held-out set (below) is the real test.</p>
 <p class="muted">The section labels are mine and deliberately conservative: an answer can be right from a different
 section.</p>
 </div>
 
 <h2>Held-out check</h2>
-<div class="card"><p>10 new questions about documents the tuning questions never touched. They were committed before their first run, and will be scored once with no changes made in response. Not scored yet.</p></div>
+<div class="card"><p>Scored once on 2026-12-07 (heldout-v1): accuracy <b>100%</b>, refusal <b>100%</b>. Compare with 92% on the set the system was tuned against. No overfitting gap showed, but this is only 8 answerable single-fact questions, so it shows the fix generalised, not that accuracy is 100%.</p></div>
 
 <h2>What still fails</h2>
 <p>2 failures in the latest scored run (section expansion, eval set v2). Q28 is a flaw in my expected answer, not the assistant, and I did not change it after seeing the results. Tuning the test to the score would make the score meaningless. Q18 and Q19 failed in the previous run and now pass.</p>
@@ -135,9 +135,9 @@ in a held-out set.</li>
 <li>30 questions: one question moves a score by about 3 to 4 points, so small differences are suggestive, not proven.</li>
 <li>Synthetic data from one author. Real runbooks are messier.</li>
 <li>One run per setting, no repeat runs, so run-to-run variation is not measured yet.</li>
-<li>Next: a held-out question set, and sub-query retrieval for two-system questions (Q12).</li>
+<li>The held-out set is small (8 answerable questions) and easier than the tuned set. Next: a harder heldout-v2, and sub-query retrieval for two-system questions (Q12).</li>
 </ul>
 
-<footer>Built 2026-12-06 from <code>eval/history.csv</code> and the experiment files by <code>report/build_report.py</code>.
+<footer>Built 2026-12-07 from <code>eval/history.csv</code> and the experiment files by <code>report/build_report.py</code>.
 Rebuild with <code>python report/build_report.py</code>. Page uses no scripts and makes no network requests.</footer>
 </main></body></html>

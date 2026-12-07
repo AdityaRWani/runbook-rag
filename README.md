@@ -15,7 +15,7 @@ All data is synthetic: fictional systems (Nimbus scheduler, Relay queue, LedgerD
 
 Latest scored run: section expansion, eval set v2, 30 questions (5 unanswerable). Results page: [`docs/index.html`](docs/index.html). Narrative: [`eval/RESULTS.md`](eval/RESULTS.md). Targets and failure behaviour: [`SLO.md`](SLO.md).
 
-**Caveat:** the section-expansion fix was designed after seeing the failures it fixes, so 92% is measured on the questions it was tuned on. A held-out set exists (`eval/heldout_questions.md`, 10 questions about documents the tuning never touched) and is the real test; it is not yet scored.
+**Caveat:** the section-expansion fix was designed after seeing the failures it fixes, so 92% is measured on the questions it was tuned on. The held-out set (`eval/heldout_questions.md`, 10 questions about documents the tuning never touched) was scored once on 2026-12-07: 100% accuracy (8 of 8) and 100% refusal (2 of 2). No overfitting gap showed, but 8 questions is a small sample and they were single-fact questions, easier than the tuned set. Treat it as "the fix generalised", not as "100% accurate".
 
 ## What I found so far
 - With 4 retrieved chunks, results came from only 1.4 distinct files: one file crowded out the others. A per-file cap fixed that at about half the context of simply retrieving more.
@@ -63,4 +63,4 @@ copy .env.example .env        # add your API key and token prices; set a spendin
 - `SLO.md`: service level objectives and failure behaviour
 
 ## Limits
-30 questions (one question moves a score by 3 to 4 points), one author, synthetic data, one run per setting. The breaker and budget are per process. A 10-question held-out set (`eval/heldout_questions.md`) is written and committed but not yet scored. Next: score it once, a freshness check for stale runbooks, sub-query retrieval for questions spanning two systems (Q12), and a public write-up.
+30 questions (one question moves a score by 3 to 4 points), one author, synthetic data, one run per setting. The breaker and budget are per process. The 10-question held-out set scored 100% but is small and easy; a harder heldout-v2 is needed. Next: a freshness check for stale runbooks, sub-query retrieval for questions spanning two systems (Q12), and a public write-up.
