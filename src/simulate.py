@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ask  # noqa: E402
 import fake_llm  # noqa: E402
 import metrics  # noqa: E402
+from freshness import not_fresh  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "eval"))
@@ -42,6 +43,7 @@ def main():
     a = ap.parse_args()
     questions = [q["question"] for q in parse_questions(ROOT / "eval" / "questions.md")]
     metrics.serve(a.metrics_port)
+    metrics.STALE_RUNBOOKS.set(len(not_fresh()))  # the two stale fixtures keep RagStaleRunbooks firing
     print(f"simulated traffic for {a.duration}s at ~{a.rate}/s; metrics on :{a.metrics_port}/metrics", flush=True)
     start, phase_i, phase_end = time.time(), -1, 0
     with ThreadPoolExecutor(max_workers=24) as pool:
