@@ -30,7 +30,7 @@ Latest scored run: section expansion, eval set v2, 30 questions (5 unanswerable)
 5. `report/build_report.py` builds the results page from the data files.
 
 ## Reliability and observability
-- 11 failure-injection tests, no network or cost: `python -m unittest discover -s tests -v`. They cover retries, a non-retryable error, the breaker opening and recovering, both cost caps, an empty retrieval and a missing index.
+- 17 tests (11 failure-injection, 6 freshness), no network or cost: `python -m unittest discover -s tests -v`. They cover retries, a non-retryable error, the breaker opening and recovering, both cost caps, an empty retrieval and a missing index.
 - Simulated traffic (fake model, zero cost, clearly not evaluation data) walks through normal, slow, degraded, outage and recovery phases: `python src/simulate.py --duration 900`.
 - Prometheus and Grafana: `docker compose -f ops/docker-compose.yml up -d`, then open Grafana on port 3000. The dashboard (`dashboards/rag-slo.json`) and alert rules (`ops/prometheus/alerts.yml`, multi-window burn rates) are provisioned automatically. Regenerate the dashboard with `python ops/gen_dashboard.py`.
 - Verified here: tests; YAML and JSON validity; the metrics endpoint under injected failures; all 14 dashboard queries and all 9 rules against a live Prometheus (the fast-burn alert fires during the simulated outage); the dashboard rendering in Grafana. Series colours are fixed by meaning (answered green, fallback orange, burn rates blue and violet), and the burn panel keeps a zero line off the axis edge.

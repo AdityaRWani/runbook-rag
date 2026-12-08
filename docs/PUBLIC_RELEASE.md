@@ -25,7 +25,7 @@ Tick each item before switching the repo from private to public. Nothing here is
 ## 4. Repo hygiene
 - [x] MIT licence present, name matches
 - [ ] README top section answers: what it is, one screenshot, how to run in 5 commands
-- [ ] `requirements.txt` installs on a clean virtualenv and `pytest` passes there
+- [x] `requirements.txt` installs on a clean virtualenv and all 17 tests pass there (`python -m unittest discover -s tests`; verified 2026-12-08 in a fresh clone)
 - [x] Screenshots current (retaken 2026-12-08; stale-runbook alert shown firing)
 - [ ] Commit email: history uses `aditya.wani@yahoo.com`, the same address as the CV and LinkedIn. Accept it, or rewrite history first (a force push is a separate, explicit decision)
 - [ ] Repo description and topics set (rag, sre, observability, prometheus, claude, runbooks)
