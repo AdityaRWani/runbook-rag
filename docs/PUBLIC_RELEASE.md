@@ -11,14 +11,14 @@ Tick each item before switching the repo from private to public. Nothing here is
 
 ## 2. Security
 - [x] Prometheus and Grafana published on 127.0.0.1 only (`ops/docker-compose.yml`)
-- [ ] Grafana admin password in compose is not a real password you use elsewhere
-- [ ] `src/serve.py` binds 0.0.0.0 so the Prometheus container can scrape it; README says to run it on a trusted machine only (add this line if missing)
+- [x] Grafana admin password in compose is the default admin/admin (local only); README says to change it for any other use
+- [x] `src/serve.py` binds 0.0.0.0 so the Prometheus container can scrape it; README says to run it on a trusted machine only
 - [ ] The API key is read from the environment, never committed; confirm `.gitignore` covers `.env`
 - [ ] Turn on GitHub secret scanning and push protection after the repo is public
 
 ## 3. Honesty of claims
-- [ ] README states held-out results come from a small question set (30 dev, held-out set size stated) and are a smoke test, not a benchmark
-- [ ] README says the data is synthetic and the system has not run against real incidents
+- [x] README states held-out results come from a small question set (10 questions, 8 scored for accuracy) and are not a benchmark
+- [x] README says the data is synthetic (no real incidents)
 - [ ] Numbers in README, `eval/RESULTS.md`, `report/` and `docs/index.html` agree with `eval/history.csv`
 - [ ] The stale-runbook fixtures are explained (two runbooks are stale on purpose)
 

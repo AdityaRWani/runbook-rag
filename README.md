@@ -53,6 +53,8 @@ copy .env.example .env        # add your API key and token prices; set a spendin
 .venv\Scripts\python src\serve.py        # GET /ask?q=...  metrics on :8000
 ```
 
+**Local demo only.** `serve.py` listens on all interfaces so the Prometheus container can scrape it, and has no authentication: run it on a trusted machine, not an exposed host. The compose stack publishes Prometheus and Grafana on 127.0.0.1 only, and Grafana uses the default `admin` / `admin` login, which is fine for a local demo and must be changed before any other use.
+
 ## Layout
 - `data/runbooks/`, `data/postmortems/`: synthetic documents
 - `eval/`: questions, runner, experiments, history, failure analysis
