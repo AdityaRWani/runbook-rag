@@ -32,8 +32,8 @@ Tick each item before switching the repo from private to public. Nothing here is
 - [ ] Repo description and topics set (rag, sre, observability, prometheus, claude, runbooks)
 
 ## 5. Go public (your decision)
-- [ ] GitHub, Settings, Danger Zone, Change visibility, Public
-- [ ] Remove "Keep the repo private until..." from `CLAUDE.md`
+- [x] GitHub, Settings, Danger Zone, Change visibility, Public (done 2026-12-08)
+- [x] Remove "Keep the repo private until..." from `CLAUDE.md`
 - [ ] Add the project to the CV (Projects line) and cover letter template with the link
 - [ ] Add the link to LinkedIn: Featured, Projects section, and post 2 from `temp/linkedin_profile_update.md` in the ai-job-search repo
 - [ ] Pin the repo on your GitHub profile
