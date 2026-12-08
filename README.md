@@ -37,10 +37,10 @@ Latest scored run: section expansion, eval set v2, 30 questions (5 unanswerable)
 
 ### Screenshots (simulated traffic, not evaluation data)
 ![Grafana SLO dashboard during a simulated outage](docs/img/dashboard-outage.jpg)
-*Grafana during a simulated outage (fake model, zero cost). The circuit breaker opens, requests fall back to runbook excerpts, and the burn rates cross the alert thresholds. Series colours have since been changed to be fixed by meaning; this image shows the earlier default colours.*
+*Grafana during a simulated outage (fake model, zero cost). The circuit breaker opens, requests fall back to runbook excerpts, and the burn rates cross the alert thresholds.*
 
 ![Prometheus alerts evaluating the same run](docs/img/prometheus-dashboard-outage.jpg)
-*Prometheus alerts for the same run: slow burn firing, fast burn pending at 35x the allowed error rate, p95 latency pending.*
+*Prometheus alerts during a simulated run: the stale-runbook alert is firing (2 runbooks past the 90-day freshness SLO, left stale on purpose as test fixtures), slow burn and p95 latency are pending.*
 
 ## Run it
 ```

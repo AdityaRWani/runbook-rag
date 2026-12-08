@@ -301,7 +301,7 @@ requests fall back to excerpts, and the burn rates cross the alert thresholds. S
 </figure>
 <figure>
 <img src="img/prometheus-dashboard-outage.jpg" alt="Prometheus alerts for the same run" style="width:100%;border-radius:8px">
-<figcaption class="muted">Prometheus alerts for the same run: slow burn firing, fast burn pending, p95 latency pending.</figcaption>
+<figcaption class="muted">Prometheus alerts during a simulated run: the stale-runbook alert is firing (2 runbooks past the 90-day freshness SLO, stale on purpose as test fixtures), slow burn and p95 latency are pending.</figcaption>
 </figure>
 
 <h2>What I learned</h2>
