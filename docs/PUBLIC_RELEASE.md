@@ -6,7 +6,8 @@ Tick each item before switching the repo from private to public. Nothing here is
 - [x] No real client, employer or bank names in code, data, docs or history
 - [x] No credentials, tokens or private keys (`.env.example` holds placeholders only)
 - [x] All systems in `data/` are fictional (Nimbus, Relay, LedgerDB, Gatewayd, Courier); see `data/NOTES.md`
-- [ ] Re-run: search the working tree and `git log -p` for the employer name, the client bank name, email addresses and `sk-` style keys
+- [x] Re-run 2026-12-08: working tree and all history searched for employer, bank names, email addresses, phone, local paths and key patterns; clean (only the Yahoo address in commits and LICENSE)
+- [x] `pip-audit`: 5 chromadb advisories, all server-mode only; noted in README
 - [ ] Open every file under `docs/` and `report/` once and read it as a stranger would
 
 ## 2. Security
